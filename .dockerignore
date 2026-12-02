@@ -1,0 +1,7 @@
+.git
+bin
+dist
+*.pem
+.env
+coverage.out
+evals/results

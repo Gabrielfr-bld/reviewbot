@@ -39,7 +39,7 @@ evals:
 	$(GO) run ./cmd/evals -dataset evals/dataset -out evals/results
 
 docker-build:
-	docker build -t reviewbot:local .
+	docker build --target server -t reviewbot:local .
 
 compose-up:
 	docker compose up --build -d

@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: reviewbot
+    folder: reviewbot
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards
