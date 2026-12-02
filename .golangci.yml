@@ -16,6 +16,9 @@ linters:
         - G104 # covered by errcheck
   exclusions:
     rules:
+      # examples/demo contains deliberately planted bugs for the README demo.
+      - path: ^examples/demo/
+        linters: [gosec]
       - path: _test\.go
         linters: [gosec, unparam]
 
