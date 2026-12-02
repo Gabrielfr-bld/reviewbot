@@ -84,4 +84,7 @@ type Finding struct {
 	// RuleID is set when the finding comes from a custom rule in the
 	// repository's .reviewbot.yaml.
 	RuleID string `json:"rule_id,omitempty"`
+	// Fingerprint identifies the finding across pushes; set by the review
+	// engine, never by the model.
+	Fingerprint string `json:"-"`
 }

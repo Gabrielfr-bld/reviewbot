@@ -127,6 +127,10 @@ func MustDefault() Config {
 	return cfg
 }
 
+// Validate checks the config and compiles its globs. Call it after changing
+// a loaded config.
+func (c *Config) Validate() error { return c.compile() }
+
 var validEfforts = map[string]bool{"low": true, "medium": true, "high": true, "xhigh": true, "max": true}
 
 func (c *Config) compile() error {

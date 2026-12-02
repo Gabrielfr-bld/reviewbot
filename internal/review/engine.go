@@ -64,6 +64,12 @@ type Input struct {
 	// Title and Body give the model the author's intent.
 	Title string
 	Body  string
+	// Known holds fingerprints already posted on the PR; matching findings
+	// are not repeated.
+	Known map[string]bool
+	// Previous holds severities posted on earlier pushes, so the risk score
+	// covers the whole PR.
+	Previous map[finding.Severity]int
 }
 
 // Result is the outcome of a review.
@@ -73,6 +79,8 @@ type Result struct {
 	Findings []finding.Finding
 	// Overflow counts valid findings left out by the cap.
 	Overflow int
+	// Duplicates counts findings dropped because they were already posted.
+	Duplicates int
 	// Summaries holds one summary per chunk, in diff order.
 	Summaries []string
 	RiskScore int
@@ -179,8 +187,21 @@ feed:
 		return res, fmt.Errorf("%w: %w", ErrAllChunksFailed, errors.Join(res.ChunkErrors...))
 	}
 
+	lines := lineIndex(files)
+	for i := range all {
+		all[i].Fingerprint = Fingerprint(all[i], lines[all[i].Path][all[i].Line])
+	}
 	all = prioritise(all, cfg.MinSeverity)
-	res.RiskScore, res.RiskLevel = RiskScore(all)
+	fresh := all[:0]
+	for _, f := range all {
+		if in.Known[f.Fingerprint] {
+			res.Duplicates++
+			continue
+		}
+		fresh = append(fresh, f)
+	}
+	all = fresh
+	res.RiskScore, res.RiskLevel = RiskScore(withPrevious(all, in.Previous))
 	if len(all) > cfg.MaxComments {
 		res.Overflow = len(all) - cfg.MaxComments
 		all = all[:cfg.MaxComments]
@@ -311,4 +332,16 @@ func (e *Engine) observer() Observer {
 		return e.Observer
 	}
 	return noopObserver{}
+}
+
+// withPrevious adds placeholder findings for severities posted on earlier
+// pushes so RiskScore sees the whole PR.
+func withPrevious(current []finding.Finding, previous map[finding.Severity]int) []finding.Finding {
+	out := append([]finding.Finding(nil), current...)
+	for sev, n := range previous {
+		for range n {
+			out = append(out, finding.Finding{Severity: sev})
+		}
+	}
+	return out
 }
