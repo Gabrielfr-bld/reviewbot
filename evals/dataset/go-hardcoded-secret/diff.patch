@@ -1,0 +1,15 @@
+diff --git a/payments/client.go b/payments/client.go
+index b381660..a4e96da 100644
+--- a/payments/client.go
++++ b/payments/client.go
+@@ -6,3 +6,10 @@ type Client struct {
+ 	http  *http.Client
+ 	token string
+ }
++
++const defaultToken = "payments-prod-7f3a9c2e41d84b6f"
++
++// NewClient returns a client authenticated with the production token.
++func NewClient() *Client {
++	return &Client{http: http.DefaultClient, token: defaultToken}
++}

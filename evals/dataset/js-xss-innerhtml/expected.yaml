@@ -1,0 +1,6 @@
+description: "User-controlled text inserted with innerHTML."
+expected:
+  - file: web/search.js
+    lines: [7, 7]
+    category: security
+    note: "XSS via innerHTML"

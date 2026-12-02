@@ -1,0 +1,27 @@
+diff --git a/client/fetch.go b/client/fetch.go
+index 669d3a1..a52bb2a 100644
+--- a/client/fetch.go
++++ b/client/fetch.go
+@@ -1,5 +1,21 @@
+ package client
+ 
+-import "net/http"
++import (
++	"fmt"
++	"io"
++	"net/http"
++)
+ 
+ var httpClient = &http.Client{}
++
++// Fetch downloads url and returns its body.
++func Fetch(url string) ([]byte, error) {
++	resp, err := httpClient.Get(url)
++	if err != nil {
++		return nil, err
++	}
++	if resp.StatusCode != http.StatusOK {
++		return nil, fmt.Errorf("unexpected status %d", resp.StatusCode)
++	}
++	return io.ReadAll(resp.Body)
++}

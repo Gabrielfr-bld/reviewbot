@@ -1,0 +1,12 @@
+diff --git a/utils/tags.py b/utils/tags.py
+index a95e2c5..41f789e 100644
+--- a/utils/tags.py
++++ b/utils/tags.py
+@@ -1,2 +1,7 @@
+ def normalise(tag):
+     return tag.strip().lower()
++
++
++def add_tag(tag, tags=[]):
++    tags.append(normalise(tag))
++    return tags

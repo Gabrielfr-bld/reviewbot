@@ -1,0 +1,18 @@
+diff --git a/text/slug.go b/text/slug.go
+index 4d466d2..9806a10 100644
+--- a/text/slug.go
++++ b/text/slug.go
+@@ -4,7 +4,10 @@ import "strings"
+ 
+ // Slug turns a title into a URL slug.
+ func Slug(title string) string {
+-	s := strings.ToLower(strings.TrimSpace(title))
+-	s = strings.Join(strings.Fields(s), "-")
+-	return s
++	return joinWords(strings.ToLower(strings.TrimSpace(title)), "-")
++}
++
++// joinWords collapses runs of whitespace into sep.
++func joinWords(s, sep string) string {
++	return strings.Join(strings.Fields(s), sep)
+ }

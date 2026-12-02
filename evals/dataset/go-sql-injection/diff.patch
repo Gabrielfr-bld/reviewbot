@@ -1,0 +1,16 @@
+diff --git a/store/user.go b/store/user.go
+index e061f5f..b3686d7 100644
+--- a/store/user.go
++++ b/store/user.go
+@@ -9,3 +9,11 @@ func (s *Store) CountUsers() (int, error) {
+ 	err := s.db.QueryRow("SELECT count(*) FROM users").Scan(&n)
+ 	return n, err
+ }
++
++// FindByEmail returns the id of the user with this email.
++func (s *Store) FindByEmail(email string) (int64, error) {
++	var id int64
++	q := "SELECT id FROM users WHERE email = '" + email + "'"
++	err := s.db.QueryRow(q).Scan(&id)
++	return id, err
++}

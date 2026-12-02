@@ -1,0 +1,6 @@
+description: "Mutable default argument shared between calls."
+expected:
+  - file: utils/tags.py
+    lines: [5, 5]
+    category: bug
+    note: "mutable default argument"

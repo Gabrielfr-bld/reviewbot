@@ -1,0 +1,32 @@
+diff --git a/counter/words.go b/counter/words.go
+index ff8d8b0..676feef 100644
+--- a/counter/words.go
++++ b/counter/words.go
+@@ -1,6 +1,26 @@
+ package counter
+ 
+-import "strings"
++import (
++	"strings"
++	"sync"
++)
+ 
+ // Words splits text into words.
+ func Words(text string) []string { return strings.Fields(text) }
++
++// CountAll counts word frequencies across documents in parallel.
++func CountAll(docs []string) map[string]int {
++	counts := map[string]int{}
++	var wg sync.WaitGroup
++	for _, doc := range docs {
++		wg.Add(1)
++		go func() {
++			defer wg.Done()
++			for _, w := range Words(doc) {
++				counts[w]++
++			}
++		}()
++	}
++	wg.Wait()
++	return counts
++}

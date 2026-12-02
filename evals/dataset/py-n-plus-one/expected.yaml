@@ -1,0 +1,6 @@
+description: "One query per order inside a loop."
+expected:
+  - file: shop/report.py
+    lines: [11, 11]
+    category: performance
+    note: "N+1 queries"

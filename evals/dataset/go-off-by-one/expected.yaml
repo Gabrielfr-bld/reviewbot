@@ -1,0 +1,6 @@
+description: "Loop reads one element past the end of the slice."
+expected:
+  - file: stats/stats.go
+    lines: [20, 20]
+    category: bug
+    note: "off by one, index out of range"

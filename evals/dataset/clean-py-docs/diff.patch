@@ -1,0 +1,15 @@
+diff --git a/utils/money.py b/utils/money.py
+index bc91fdf..c963eb4 100644
+--- a/utils/money.py
++++ b/utils/money.py
+@@ -1,6 +1,8 @@
+-def cents(amount):
++def cents(amount: float) -> int:
++    """Convert an amount in currency units to integer cents."""
+     return int(round(amount * 100))
+ 
+ 
+-def fmt(cents_value):
++def fmt(cents_value: int) -> str:
++    """Format integer cents as a decimal string with two places."""
+     return f"{cents_value / 100:.2f}"

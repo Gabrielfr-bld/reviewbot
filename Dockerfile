@@ -15,6 +15,8 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
 # ---- server: the GitHub App (non-root) --------------------------------------
 FROM gcr.io/distroless/static-debian12:nonroot AS server
 COPY --from=build /out/server /usr/local/bin/reviewbot-server
+COPY --from=build /out/evals /usr/local/bin/reviewbot-evals
+COPY evals/dataset /evals/dataset
 EXPOSE 8080
 USER nonroot:nonroot
 ENTRYPOINT ["/usr/local/bin/reviewbot-server"]

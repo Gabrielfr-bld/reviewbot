@@ -1,0 +1,6 @@
+description: "Early return leaves a mutex locked."
+expected:
+  - file: cache/cache.go
+    lines: [17, 17]
+    category: bug
+    note: "mutex not unlocked on early return"

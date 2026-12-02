@@ -1,0 +1,2 @@
+description: "Pure refactor: extracts a helper, no behaviour change."
+expected: []

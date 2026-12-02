@@ -1,0 +1,19 @@
+diff --git a/cache/cache.go b/cache/cache.go
+index 4405de3..8713203 100644
+--- a/cache/cache.go
++++ b/cache/cache.go
+@@ -8,3 +8,14 @@ type Cache struct {
+ }
+ 
+ func New() *Cache { return &Cache{items: map[string]string{}} }
++
++// Get returns the cached value and whether it exists.
++func (c *Cache) Get(key string) (string, bool) {
++	c.mu.Lock()
++	v, ok := c.items[key]
++	if !ok {
++		return "", false
++	}
++	c.mu.Unlock()
++	return v, true
++}

@@ -1,0 +1,6 @@
+description: "Goroutines write to a plain map concurrently."
+expected:
+  - file: counter/words.go
+    lines: [20, 20]
+    category: bug
+    note: "data race on map"

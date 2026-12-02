@@ -1,0 +1,13 @@
+diff --git a/web/search.js b/web/search.js
+index 65a5856..325d9f6 100644
+--- a/web/search.js
++++ b/web/search.js
+@@ -1,2 +1,8 @@
+ const form = document.querySelector("#search");
+ const results = document.querySelector("#results");
++
++form.addEventListener("submit", (event) => {
++  event.preventDefault();
++  const query = new URLSearchParams(window.location.search).get("q");
++  results.innerHTML = `<p>Results for <b>${query}</b></p>`;
++});

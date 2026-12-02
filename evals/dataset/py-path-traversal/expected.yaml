@@ -1,0 +1,6 @@
+description: "Download endpoint joins a user-supplied name into a path."
+expected:
+  - file: app/files.py
+    lines: [12, 12]
+    category: security
+    note: "path traversal"

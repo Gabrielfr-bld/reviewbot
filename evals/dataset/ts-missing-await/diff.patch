@@ -1,0 +1,16 @@
+diff --git a/src/users.ts b/src/users.ts
+index e45f65f..31ebe34 100644
+--- a/src/users.ts
++++ b/src/users.ts
+@@ -4,3 +4,11 @@ export interface User {
+   id: string;
+   active: boolean;
+ }
++
++export async function requireActive(id: string): Promise<User> {
++  const user = db.users.findById(id);
++  if (!user.active) {
++    throw new Error("inactive user");
++  }
++  return user;
++}

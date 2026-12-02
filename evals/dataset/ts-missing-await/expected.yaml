@@ -1,0 +1,6 @@
+description: "Promise used as if it were the resolved value."
+expected:
+  - file: src/users.ts
+    lines: [9, 11]
+    category: bug
+    note: "missing await"

@@ -1,0 +1,6 @@
+description: "HTTP response body is never closed (connection leak)."
+expected:
+  - file: client/fetch.go
+    lines: [13, 18]
+    category: bug
+    note: "response body never closed"

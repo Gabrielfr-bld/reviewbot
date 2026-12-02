@@ -1,0 +1,6 @@
+description: "API token committed in source."
+expected:
+  - file: payments/client.go
+    lines: [10, 10]
+    category: security
+    note: "hardcoded secret"

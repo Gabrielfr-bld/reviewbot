@@ -1,0 +1,6 @@
+description: "User lookup builds SQL by string concatenation."
+expected:
+  - file: store/user.go
+    lines: [16, 16]
+    category: security
+    note: "SQL injection via string concatenation"

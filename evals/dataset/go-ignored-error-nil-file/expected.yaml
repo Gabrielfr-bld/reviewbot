@@ -1,0 +1,6 @@
+description: "Error from os.Open is discarded and the nil file is used."
+expected:
+  - file: config/load.go
+    lines: [14, 14]
+    category: bug
+    note: "ignored error, nil file"

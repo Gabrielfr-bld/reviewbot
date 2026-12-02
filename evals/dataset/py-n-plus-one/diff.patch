@@ -1,0 +1,19 @@
+diff --git a/shop/report.py b/shop/report.py
+index 0dfe573..36cec71 100644
+--- a/shop/report.py
++++ b/shop/report.py
+@@ -1,5 +1,13 @@
+-from shop.models import Order
++from shop.models import Customer, Order
+ 
+ 
+ def recent_orders(limit=100):
+     return list(Order.objects.order_by("-created_at")[:limit])
++
++
++def order_lines(limit=1000):
++    lines = []
++    for order in Order.objects.order_by("-created_at")[:limit]:
++        customer = Customer.objects.get(id=order.customer_id)
++        lines.append(f"{order.id};{customer.email};{order.total}")
++    return lines
