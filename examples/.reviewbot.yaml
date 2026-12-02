@@ -1,0 +1,30 @@
+# .reviewbot.yaml — put it at the root of the repository.
+# Read from the PR's base branch, so a pull request cannot change its own review.
+# Every key is optional; these are the defaults unless marked "example".
+
+provider: anthropic          # anthropic | mock
+model: claude-opus-5-5       # e.g. claude-sonnet-5-5 or claude-haiku-5-5 for lower cost
+effort: medium               # low | medium | high | xhigh | max
+language: pt-BR              # example: language of the comments (default en)
+min_severity: low            # info | low | medium | high | critical
+max_comments: 25             # most severe first; the rest is counted in the summary
+concurrency: 4               # diff chunks reviewed in parallel
+
+chunk:
+  max_tokens: 12000          # estimated diff tokens per LLM call
+  pack_files: true           # put several small files in one call
+
+# Added to the built-in list (lock files, vendor/, node_modules/, dist/, *.min.js, *.pb.go ...).
+# Set extend_default_ignore: false to replace it instead.
+ignore:                      # example
+  - "migrations/"
+  - "**/*.generated.ts"
+
+rules:                       # example: repository-specific checks
+  - id: no-fmt-println
+    description: Production code must log with log/slog, not fmt.Println.
+    paths: ["**/*.go"]
+    severity: low
+  - id: sql-bind-params
+    description: SQL must use bind parameters, never string concatenation or fmt.Sprintf.
+    severity: high

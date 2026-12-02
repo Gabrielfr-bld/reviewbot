@@ -1,0 +1,12 @@
+# reviewbot's own configuration (it reviews its own pull requests).
+language: en
+min_severity: low
+rules:
+  - id: no-fmt-println
+    description: Production code must log with log/slog, not fmt.Println or log.Printf.
+    paths: ["internal/**/*.go"]
+    severity: low
+  - id: context-first
+    description: Functions that do I/O must take a context.Context as their first parameter.
+    paths: ["internal/**/*.go"]
+    severity: medium
