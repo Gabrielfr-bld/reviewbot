@@ -1,0 +1,59 @@
+name: reviewbot
+description: AI pull request reviewer with inline comments, a risk score and incremental reviews.
+author: Gabrielfr-bld
+branding:
+  icon: eye
+  color: purple
+
+inputs:
+  anthropic_api_key:
+    description: Claude API key. Store it as a repository secret.
+    required: false
+  github_token:
+    description: Token used to read the PR and post comments.
+    required: false
+    default: ${{ github.token }}
+  provider:
+    description: LLM provider (anthropic or mock). Overrides .reviewbot.yaml.
+    required: false
+  model:
+    description: Model ID, e.g. claude-opus-5-5 or claude-sonnet-5-5. Overrides .reviewbot.yaml.
+    required: false
+  effort:
+    description: low, medium, high, xhigh or max. Overrides .reviewbot.yaml.
+    required: false
+  language:
+    description: Language of the comments, e.g. en or pt-BR. Overrides .reviewbot.yaml.
+    required: false
+  min_severity:
+    description: Drop findings below this severity (info, low, medium, high, critical).
+    required: false
+  max_comments:
+    description: Maximum inline comments per review.
+    required: false
+  fail_on:
+    description: Fail the step when a finding at or above this severity is posted (none, low, medium, high, critical).
+    required: false
+    default: none
+  timeout:
+    description: Maximum duration of the review, e.g. 10m.
+    required: false
+  bot_login:
+    description: Login that posts the comments; only its hidden markers are trusted. Change it when github_token belongs to another account.
+    required: false
+    default: github-actions[bot]
+
+outputs:
+  risk_score:
+    description: Risk score from 0 to 100.
+  risk_level:
+    description: low, medium, high or critical.
+  findings:
+    description: Number of new inline comments posted.
+  cost_usd:
+    description: Estimated LLM cost of this run in USD.
+
+runs:
+  using: docker
+  image: Dockerfile
+  entrypoint: /usr/local/bin/reviewbot-action
