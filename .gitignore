@@ -1,0 +1,7 @@
+/bin/
+/dist/
+*.pem
+.env
+coverage.out
+evals/results/*.json
+!evals/results/.gitkeep
