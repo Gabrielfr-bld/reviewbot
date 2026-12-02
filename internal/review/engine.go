@@ -32,6 +32,8 @@ type ChunkStats struct {
 	Usage    llm.Usage
 	CostUSD  float64
 	Repairs  int
+	// Invalid is true when some findings were dropped after the last repair.
+	Invalid  bool
 	Duration time.Duration
 	Err      error
 }
@@ -238,6 +240,7 @@ func (e *Engine) reviewChunk(ctx context.Context, in *Input, system string, chun
 		Model:    cmp.Or(gen.Model, in.Config.Model),
 		Usage:    gen.Usage,
 		Repairs:  gen.Repairs,
+		Invalid:  gen.Invalid != nil,
 		Duration: time.Since(start),
 		Err:      err,
 	}
