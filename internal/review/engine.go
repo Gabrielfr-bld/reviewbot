@@ -43,11 +43,16 @@ type noopObserver struct{}
 func (noopObserver) ChunkReviewed(ChunkStats)        {}
 func (noopObserver) Reviewed(*Result, time.Duration) {}
 
-// Engine reviews diffs. The zero value is not usable; set Provider.
+// Engine reviews diffs. The zero value is not usable; set Provider or
+// Providers.
 type Engine struct {
+	// Provider is used when Providers has no entry for Config.Provider.
 	Provider llm.Provider
-	Logger   *slog.Logger
-	Observer Observer
+	// Providers maps the provider names a repository can select in its
+	// config to implementations.
+	Providers map[string]llm.Provider
+	Logger    *slog.Logger
+	Observer  Observer
 	// ChunkTimeout bounds the work on one chunk, repairs and retries
 	// included. Defaults to 3 minutes.
 	ChunkTimeout time.Duration
@@ -131,6 +136,11 @@ func (e *Engine) Review(ctx context.Context, in Input) (*Result, error) {
 		}
 	}
 
+	provider, err := e.providerFor(cfg.Provider)
+	if err != nil {
+		return nil, err
+	}
+
 	chunks := diff.Split(files, diff.ChunkOptions{MaxTokens: cfg.Chunk.MaxTokens, PackFiles: cfg.Chunk.PackFiles})
 	res.ChunksTotal = len(chunks)
 	if len(chunks) == 0 {
@@ -147,7 +157,7 @@ func (e *Engine) Review(ctx context.Context, in Input) (*Result, error) {
 	for range min(cfg.Concurrency, len(chunks)) {
 		wg.Go(func() {
 			for i := range jobs {
-				outcomes[i] = e.reviewChunk(ctx, &in, system, chunks, i)
+				outcomes[i] = e.reviewChunk(ctx, provider, &in, system, chunks, i)
 			}
 		})
 	}
@@ -219,7 +229,7 @@ feed:
 	return res, nil
 }
 
-func (e *Engine) reviewChunk(ctx context.Context, in *Input, system string, chunks []diff.Chunk, i int) chunkOutcome {
+func (e *Engine) reviewChunk(ctx context.Context, provider llm.Provider, in *Input, system string, chunks []diff.Chunk, i int) chunkOutcome {
 	timeout := cmp.Or(e.ChunkTimeout, 3*time.Minute)
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
@@ -234,9 +244,9 @@ func (e *Engine) reviewChunk(ctx context.Context, in *Input, system string, chun
 		MaxTokens: cmp.Or(e.MaxOutputTokens, 16000),
 	}
 	start := time.Now()
-	gen, err := llm.Generate(ctx, e.Provider, req, validatorFor(chunk), cmp.Or(e.MaxRepairs, 2))
+	gen, err := llm.Generate(ctx, provider, req, validatorFor(chunk), cmp.Or(e.MaxRepairs, 2))
 	stats := ChunkStats{
-		Provider: e.Provider.Name(),
+		Provider: provider.Name(),
 		Model:    cmp.Or(gen.Model, in.Config.Model),
 		Usage:    gen.Usage,
 		Repairs:  gen.Repairs,
@@ -347,4 +357,14 @@ func withPrevious(current []finding.Finding, previous map[finding.Severity]int) 
 		}
 	}
 	return out
+}
+
+func (e *Engine) providerFor(name string) (llm.Provider, error) {
+	if p, ok := e.Providers[name]; ok {
+		return p, nil
+	}
+	if e.Provider != nil {
+		return e.Provider, nil
+	}
+	return nil, fmt.Errorf("provider %q is not configured", name)
 }
