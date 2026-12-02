@@ -211,8 +211,20 @@ A finding counts as a true positive when it is on the right file within ±2 line
 
 ### Results
 
-<!-- Paste the table printed by `make evals` here. Do not edit the numbers by hand. -->
-_Pending the first run on the real API._
+Run on 2026-12-02: `claude-opus-5-5`, effort `medium`, 15 cases × 1 run (`make evals`).
+
+| Precision | Recall | F1 | Category acc. | FP on clean diffs | Cost / run | Cost / case | p50 / p95 latency |
+|---|---|---|---|---|---|---|---|
+| 75% | 100% | 0.86 | 100% | 0 | $0.1379 | $0.0092 | 3.4s / 8.8s |
+
+Tokens: 9,798 input, 14,542 cache reads, 4,528 output. Errors: 0. Cache reads exceed fresh input, so prompt caching is doing its job.
+
+- **Every planted bug was found** (12/12), each in the expected category, and **no comment was posted on the three clean diffs**.
+- **The four "false positives" come from three cases.** Scoring is strict, so anything outside the labelled bugs counts against precision:
+  - `go-body-not-closed` and `go-hardcoded-secret`: an HTTP client without a timeout. This is a real issue that is not in the labels.
+  - `go-concurrent-map-write`: a missing test for the new concurrent function (low severity), which is fair.
+  - `go-concurrent-map-write`: a loop variable captured by the goroutine. This one is a genuine false positive, because since Go 1.22 each iteration has its own variable.
+- The full per-finding report is written to `evals/results/` (git-ignored). Treat these numbers as a smoke test of the pipeline rather than a benchmark: 15 cases × 1 run is small, and the cases are short.
 
 ## Technical decisions and trade-offs
 
